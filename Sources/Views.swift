@@ -259,7 +259,9 @@ struct FolderRow: View {
 
 struct RecentRow: View {
     let item: Recent
+    @EnvironmentObject var sync: Sync
     @State private var hover = false
+    @State private var copied: String?
     var body: some View {
         let icon = fileIcon(item.name), down = item.down == true
         HStack(spacing: 12) {
@@ -273,6 +275,12 @@ struct RecentRow: View {
                 .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer(minLength: 8)
+            if let copied {
+                Text(copied).font(.subheadline).foregroundStyle(.secondary).transition(.opacity)
+            } else if hover, sync.driveLink(item) != nil {
+                Button { copy(anyone: false) } label: { Image(systemName: "link").font(.body.weight(.medium)) }
+                    .buttonStyle(.borderless).help("Copy Drive link").transition(.opacity)
+            }
             Image(systemName: down ? "arrow.down.circle.fill" : "arrow.up.circle.fill")
                 .font(.title3).foregroundStyle(down ? Color.green : Color.brand)
                 .help(down ? "Downloaded from Drive" : "Uploaded to Drive")
@@ -281,6 +289,22 @@ struct RecentRow: View {
         .background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(hover ? 0.05 : 0)))
         .padding(.horizontal, -8)
         .onHover { h in withAnimation(.easeOut(duration: 0.12)) { hover = h } }
+        .contextMenu {
+            if let url = sync.driveLink(item) {
+                Button("Copy Drive Link") { copy(anyone: false) }
+                Button("Copy Link Anyone Can View") { copy(anyone: true) }
+                Button("Open in Google Drive") { NSWorkspace.shared.open(url) }
+            }
+        }
+    }
+
+    private func copy(anyone: Bool) {
+        Task {
+            let ok = await sync.copyLink(item, anyone: anyone)
+            withAnimation { copied = ok ? "Link copied" : "Couldn't share" }
+            try? await Task.sleep(for: .seconds(1.5))
+            withAnimation { copied = nil }
+        }
     }
 }
 

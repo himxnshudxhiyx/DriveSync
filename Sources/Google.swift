@@ -194,6 +194,11 @@ struct RemoteFile { let id: String; let version: String; let size: Int64 }
         _ = try await api("PATCH", "files/\(id)", ["trashed": true])
     }
 
+    /// Anyone with the link can view the file.
+    func shareWithAnyone(_ id: String) async throws {
+        _ = try await api("POST", "files/\(id)/permissions", ["role": "reader", "type": "anyone"])
+    }
+
     /// First non-trashed folder with this name directly under `parent` ("root" = My Drive).
     func findFolder(_ name: String, parent: String) async throws -> String? {
         let n = name.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "'", with: "\\'")

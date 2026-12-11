@@ -30,7 +30,7 @@ struct Link: Codable, Identifiable {
     var watchKey: String { "\(localPath)|\(enabled)" }
 }
 
-struct Recent: Codable, Identifiable { var id = UUID(); var name: String; var folder: String; var date: Date; var down: Bool? }
+struct Recent: Codable, Identifiable { var id = UUID(); var name: String; var folder: String; var date: Date; var down: Bool?; var fileID: String? }
 
 enum JobKind { case upload, download, trashRemote }
 
@@ -492,8 +492,30 @@ private func patterns(_ link: Link) -> [String] {
     }
 
     private func remember(_ job: Job, _ link: Link, down: Bool) {
-        recent.insert(Recent(name: job.name, folder: link.name, date: Date(), down: down), at: 0)
+        let id = links.first(where: { $0.id == link.id })?.files[job.rel]?.id
+        recent.insert(Recent(name: job.name, folder: link.name, date: Date(), down: down, fileID: id), at: 0)
         if recent.count > 20 { recent.removeLast(recent.count - 20) }
+    }
+
+    /// Drive page for a recent file. Older entries have no id saved, so match them by folder and file name.
+    func driveLink(_ r: Recent) -> URL? {
+        let id = r.fileID ?? links.first(where: { $0.name == r.folder })?.files
+            .first(where: { ($0.key as NSString).lastPathComponent == r.name })?.value.id
+        return id.map { URL(string: "https://drive.google.com/file/d/\($0)/view?usp=sharing")! }
+    }
+
+    /// Copy a recent file's Drive link; with `anyone`, first let anyone with the link view it.
+    func copyLink(_ r: Recent, anyone: Bool = false) async -> Bool {
+        guard let url = driveLink(r) else { return false }
+        if anyone {
+            do { try await google.shareWithAnyone(url.pathComponents[3]) } catch {
+                log.error("share failed: \(error.localizedDescription, privacy: .public)")
+                return false
+            }
+        }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(url.absoluteString, forType: .string)
+        return true
     }
 
     private func folderID(_ linkID: UUID, _ rel: String) async throws -> String {
