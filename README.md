@@ -34,6 +34,8 @@ DriveSync lives in the menu bar (no Dock icon) and starts automatically when you
 - Finder shows a badge on every synced file: green for synced, blue while syncing, orange when something needs
   attention. If the badges don't appear, turn on DriveSync under System Settings → General → Login Items &
   Extensions → Finder.
+- Copy any recent file's Google Drive link from the menu: hover and click the link button, or right-click to make
+  it viewable by anyone with the link, or open it in Drive.
 
 ---
 

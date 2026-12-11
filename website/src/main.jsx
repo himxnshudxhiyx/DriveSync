@@ -4,7 +4,7 @@ import './style.css'
 
 const DOWNLOAD = 'https://github.com/himxnshudxhiyx/DriveSync/releases/latest/download/DriveSync.dmg'
 const INSTALL_HELP = 'https://github.com/himxnshudxhiyx/DriveSync#install'
-const UPDATED = "November 23, 2026 (two-way sync)"
+const UPDATED = "December 11, 2026 (Drive links)"
 
 function Nav() {
   return (
@@ -36,6 +36,8 @@ const features = [
   ['Both ways, automatically', 'Add or change a file in a linked Mac folder and it’s on Drive in seconds. Add one on Drive and it shows up on your Mac. Subfolders come along too.'],
   ['Lives in your menu bar', 'One small cloud icon tells you everything: up to date, syncing, paused, offline, or needs attention. No Dock icon, no windows in your way.'],
   ['Private by design', 'Files go straight between your Mac and Google. DriveSync has no servers, no analytics, and only works inside the folders you link.'],
+  ['See it in Finder', 'Every file in a linked folder gets a badge in Finder: green when it’s synced, blue while it’s syncing, orange if something needs your attention.'],
+  ['Share in one click', 'Hover over a recent file to copy its Google Drive link. Right-click to make it viewable by anyone with the link, or open it in Drive.'],
   ['Nothing is lost', 'If a file changes on both sides, your Mac’s version wins and Drive keeps the older one in its version history. Deletions go to the Trash, never straight to oblivion.'],
 ]
 
@@ -96,6 +98,8 @@ function Privacy() {
           this permission for the whole Drive, but DriveSync only uses it inside the Drive folders you link: it
           finds the linked folder by name, lists the files in it, downloads new or changed files to your Mac,
           uploads files from your Mac, and moves files to the Drive Trash only if you choose that option.
+          When you choose “Copy Link Anyone Can View” on a file, DriveSync changes that one file’s sharing so
+          anyone with the link can view it; it never changes sharing on its own.
           It does not open, read, or change anything outside the folders you link.
         </li>
         <li>
